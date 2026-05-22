@@ -32,7 +32,12 @@ export const cliOptions = {
         return;
       }
       try {
-        new URL(url);
+        const parsed = new URL(url);
+        if (parsed.username || parsed.password) {
+          console.error(
+            'Warning: Credentials detected in --browserUrl. Avoid embedding credentials in URLs as they may appear in shell history or logs. Use --wsHeaders to pass authentication headers instead.',
+          );
+        }
       } catch {
         throw new Error(`Provided browserUrl ${url} is not valid URL.`);
       }
@@ -54,6 +59,11 @@ export const cliOptions = {
         if (parsed.protocol !== 'ws:' && parsed.protocol !== 'wss:') {
           throw new Error(
             `Provided wsEndpoint ${url} must use ws:// or wss:// protocol.`,
+          );
+        }
+        if (parsed.username || parsed.password) {
+          console.error(
+            'Warning: Credentials detected in --wsEndpoint. Avoid embedding credentials in URLs as they may appear in shell history or logs. Use --wsHeaders to pass authentication headers instead.',
           );
         }
         return url;
